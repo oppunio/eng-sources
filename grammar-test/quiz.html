@@ -247,4 +247,158 @@ const TOPICS = {
 51:{level:"intermediate",topics:["infinitive of purpose"]},52:{level:"intermediate",topics:["-ing forms as subjects, objects etc"]},
 53:{level:"intermediate",topics:["verb + infinitive or -ing form","-ing form and infinitive both possible"]},
 54:{level:"intermediate",topics:["verb + object + infinitive"]},55:{level:"intermediate",topics:["-ing form and infinitive both possible"]},
-56:{level:"intermediate",topics:["indirect speech: infinitives"]},57:{level:"intermediate",topics:["ind
+56:{level:"intermediate",topics:["indirect speech: infinitives"]},57:{level:"intermediate",topics:["indirect speech: special cases"]},
+58:{level:"intermediate",topics:["if: ordinary tense-use"]},59:{level:"intermediate",topics:["if: unreal past situations"]},
+60:{level:"intermediate",topics:["relative who, which and that"]},
+61:{level:"advanced",topics:["mixed singular and plural"]},62:{level:"advanced",topics:["noun + noun"]},
+63:{level:"advanced",topics:["adjectives: order before nouns"]},64:{level:"advanced",topics:["comparatives: other points"]},
+65:{level:"advanced",topics:["superlatives: other points"]},66:{level:"advanced",topics:["be: progressive forms; do be"]},
+67:{level:"advanced",topics:["must, can, may, might: how certain?"]},68:{level:"advanced",topics:["can (ability): special problems"]},
+69:{level:"advanced",topics:["should have, could have etc"]},70:{level:"advanced",topics:["future: tenses after if and when"]},
+71:{level:"advanced",topics:["present perfect and past: time words"]},72:{level:"advanced",topics:["tenses with since and for"]},
+73:{level:"advanced",topics:["perfect tenses with this is the first etc"]},74:{level:"advanced",topics:["passives: verbs with two objects"]},
+75:{level:"advanced",topics:["passives: progressive, perfect etc"]},76:{level:"advanced",topics:["to ...ing"]},
+77:{level:"advanced",topics:["-ing form and infinitive both possible"]},78:{level:"advanced",topics:["negatives: I don't think etc"]},
+79:{level:"advanced",topics:["exclamations"]},80:{level:"advanced",topics:["dropping sentence-beginnings"]},
+81:{level:"advanced",topics:["question tags: advanced points"]},82:{level:"advanced",topics:["tenses after conjunctions"]},
+83:{level:"advanced",topics:["unless"]},84:{level:"advanced",topics:["in case"]},
+85:{level:"advanced",topics:["wish, if only: structures"]},86:{level:"advanced",topics:["relative whose"]},
+87:{level:"advanced",topics:["non-identifying relative clauses"]},88:{level:"advanced",topics:["non-identifying relative clauses"]},
+89:{level:"advanced",topics:["by and until"]},90:{level:"advanced",topics:["for and during","opposite and in front of"]}
+};
+
+/* ===================== ЛОГИКА ===================== */
+const LEVEL_LABEL={basic:"Basic",intermediate:"Intermediate",advanced:"Advanced"};
+const $=id=>document.getElementById(id);
+let current=0;
+const answers={}; // n -> Set(буквы)
+let givenUp=false;
+
+function startQuiz(){
+  current=0; givenUp=false;
+  for(const k in answers) delete answers[k];
+  $("startScreen").classList.add("hidden");
+  $("resultScreen").classList.add("hidden");
+  $("quizScreen").classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q=QUESTIONS[current];
+  $("progressText").textContent=`Вопрос ${current+1} из ${QUESTIONS.length}`;
+  $("levelText").textContent=LEVEL_LABEL[q.level];
+  $("progressFill").style.width=((current)/QUESTIONS.length*100)+"%";
+  const tag=$("levelTag");
+  tag.className="level-tag "+q.level;
+  tag.textContent=LEVEL_LABEL[q.level];
+  $("questionText").textContent=q.text;
+
+  const box=$("optionsBox");
+  box.innerHTML="";
+  const selected=answers[q.n]||new Set();
+  q.options.forEach(([letter,label])=>{
+    const div=document.createElement("label");
+    div.className="option"+(selected.has(letter)?" selected":"");
+    div.innerHTML=`<input type="checkbox" value="${letter}" ${selected.has(letter)?"checked":""}>
+      <span class="letter">${letter}</span><span class="label">${label}</span>`;
+    div.querySelector("input").addEventListener("change",e=>{
+      if(!answers[q.n]) answers[q.n]=new Set();
+      if(e.target.checked) answers[q.n].add(letter); else answers[q.n].delete(letter);
+      div.classList.toggle("selected",e.target.checked);
+    });
+    box.appendChild(div);
+  });
+
+  $("prevBtn").disabled=current===0;
+  $("nextBtn").textContent=current===QUESTIONS.length-1?"Завершить":"Далее";
+}
+
+function nextQuestion(){
+  if(current===QUESTIONS.length-1){ finishQuiz(); return; }
+  current++; renderQuestion();
+}
+function prevQuestion(){ if(current>0){current--; renderQuestion();} }
+
+function giveUp(){
+  givenUp=true;
+  finishQuiz();
+}
+
+function isCorrect(n){
+  const correct=QUESTIONS.find(q=>q.n===n).correct;
+  const user=answers[n]||new Set();
+  if(user.size!==correct.length) return false;
+  for(const c of correct) if(!user.has(c)) return false;
+  return true;
+}
+
+function finishQuiz(){
+  $("quizScreen").classList.add("hidden");
+  $("resultScreen").classList.remove("hidden");
+
+  const wrong=[];
+  let correctCount=0;
+  for(const q of QUESTIONS){
+    // при give up: текущий и все следующие — неправильные
+    const isAfterGiveUp = givenUp && q.n>=QUESTIONS[current].n;
+    if(isAfterGiveUp || !isCorrect(q.n)) wrong.push(q);
+    else correctCount++;
+  }
+
+  $("scoreBig").textContent=`${correctCount} / ${QUESTIONS.length}`;
+  const pct=Math.round(correctCount/QUESTIONS.length*100);
+  $("scoreSub").textContent=`${pct}% правильных`;
+  $("scoreDetail").textContent=givenUp
+    ? "Вы нажали Give up — текущий и все следующие вопросы засчитаны как неправильные."
+    : "Тест завершён.";
+
+  // Список ошибок
+  const wl=$("wrongList"); wl.innerHTML="";
+  if(wrong.length===0){ $("wrongEmpty").classList.remove("hidden"); }
+  else {
+    $("wrongEmpty").classList.add("hidden");
+    for(const q of wrong){
+      const li=document.createElement("li");
+      li.className="wrong-item";
+      const user=answers[q.n]?[...answers[q.n]].sort().join(", ")||"—":"—";
+      li.innerHTML=`<div class="q">${q.n}. ${q.text}</div>
+        <div class="ans">Ваш ответ: <i>${user}</i> · Правильно: <b>${q.correct.join(", ")}</b></div>`;
+      wl.appendChild(li);
+    }
+  }
+
+  // Темы
+  const byTopic=new Map();
+  for(const q of wrong){
+    const t=TOPICS[q.n]; if(!t) continue;
+    for(const topic of t.topics){
+      if(!byTopic.has(topic)) byTopic.set(topic,{level:t.level,tasks:new Set()});
+      byTopic.get(topic).tasks.add(q.n);
+      if(rank(t.level)>rank(byTopic.get(topic).level)) byTopic.get(topic).level=t.level;
+    }
+  }
+  const rows=[...byTopic.entries()].map(([topic,i])=>({topic,level:i.level,tasks:[...i.tasks].sort((a,b)=>a-b)}))
+    .sort((a,b)=>rank(a.level)-rank(b.level)||a.topic.localeCompare(b.topic));
+  const tl=$("topicsList"); tl.innerHTML="";
+  if(rows.length===0) $("topicsEmpty").classList.remove("hidden");
+  else {
+    $("topicsEmpty").classList.add("hidden");
+    for(const r of rows){
+      const li=document.createElement("li");
+      li.innerHTML=`<div class="num">${r.tasks.join(", ")}</div>
+        <div><div class="topic-text">${r.topic}</div>
+        <span class="level ${r.level}">${LEVEL_LABEL[r.level]}</span></div>`;
+      tl.appendChild(li);
+    }
+  }
+}
+function rank(l){return l==="basic"?0:l==="intermediate"?1:2;}
+
+$("startBtn").addEventListener("click",startQuiz);
+$("nextBtn").addEventListener("click",nextQuestion);
+$("prevBtn").addEventListener("click",prevQuestion);
+$("giveUpBtn").addEventListener("click",()=>{ if(confirm("Засчитать текущий и все следующие вопросы как неправильные?")) giveUp(); });
+$("restartBtn").addEventListener("click",startQuiz);
+</script>
+</body>
+</html>
