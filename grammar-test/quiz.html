@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar Test — тренажёр</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #fff; --text: #1f2430; --muted: #6b7280;
+    --accent: #4f46e5; --accent-soft: #eef2ff; --border: #e5e7eb;
+    --green: #10b981; --green-soft: #d1fae5;
+    --red: #ef4444; --red-soft: #fee2e2;
+    --amber: #f59e0b; --amber-soft: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+    display: flex; justify-content: center; padding: 24px 12px;
+  }
+  .app { width: 100%; max-width: 760px; }
+  h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  .subtitle { color: var(--muted); margin: 0 0 20px; font-size: 0.95rem; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; box-shadow: 0 4px 18px rgba(31,36,48,.06);
+  }
+  .btn {
+    font-family: inherit; font-size: 0.95rem; font-weight: 600; border: none;
+    border-radius: 10px; padding: 11px 18px; cursor: pointer;
+    transition: transform .05s ease, background .15s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #4338ca; }
+  .btn-secondary { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: #f9fafb; }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-danger:hover { background: #dc2626; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+  /* Прогресс */
+  .progress-wrap { margin-bottom: 18px; }
+  .progress-top { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); margin-bottom: 6px; }
+  .progress-bar { height: 8px; background: #eef0f4; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width .25s ease; }
+
+  /* Вопрос */
+  .level-tag {
+    display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .03em; padding: 3px 9px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .level-tag.basic { color: #065f46; background: var(--green-soft); }
+  .level-tag.intermediate { color: #92400e; background: var(--amber-soft); }
+  .level-tag.advanced { color: #991b1b; background: var(--red-soft); }
+  .q-text { font-size: 1.1rem; font-weight: 600; line-height: 1.45; margin: 0 0 16px; white-space: pre-wrap; }
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .option {
+    display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px;
+    border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+    background: #fff; transition: border-color .12s, background .12s;
+  }
+  .option:hover { border-color: #c7cbd6; }
+  .option.selected { border-color: var(--accent); background: var(--accent-soft); }
+  .option input { margin-top: 3px; accent-color: var(--accent); }
+  .option .letter { font-weight: 700; color: var(--accent); min-width: 18px; }
+  .option .label { flex: 1; line-height: 1.4; }
+
+  /* Результаты */
+  .score-box { text-align: center; padding: 18px 10px 8px; }
+  .score-big { font-size: 2.4rem; font-weight: 800; margin: 0; }
+  .score-sub { color: var(--muted); margin: 4px 0 0; }
+  .score-detail { color: var(--muted); font-size: .9rem; margin-top: 6px; }
+  .result-section { margin-top: 22px; }
+  .result-section h3 { font-size: 1.05rem; margin: 0 0 10px; }
+  .wrong-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .wrong-item {
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: #fff;
+    font-size: .92rem;
+  }
+  .wrong-item .q { font-weight: 600; margin-bottom: 4px; }
+  .wrong-item .ans { color: var(--muted); }
+  .wrong-item .ans b { color: var(--green); }
+  .wrong-item .ans i { color: var(--red); font-style: normal; }
+  .topics { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .topics li {
+    display: flex; gap: 12px; align-items: flex-start;
+    border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; background: #fff;
+  }
+  .topics .num {
+    flex: 0 0 auto; min-width: 34px; height: 34px; border-radius: 9px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: .85rem;
+    display: flex; align-items: center; justify-content: center; padding: 0 6px;
+  }
+  .topics .topic-text { font-weight: 600; line-height: 1.35; }
+  .topics .level {
+    display: inline-block; margin-top: 4px; font-size: .72rem; font-weight: 700;
+    text-transform: uppercase; padding: 2px 8px; border-radius: 999px;
+  }
+  .topics .level.basic { color: #065f46; background: var(--green-soft); }
+  .topics .level.intermediate { color: #92400e; background: var(--amber-soft); }
+  .topics .level.advanced { color: #991b1b; background: var(--red-soft); }
+  .empty { color: var(--muted); font-size: .95rem; padding: 8px 0; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 520px) {
+    h1 { font-size: 1.25rem; }
+    .card { padding: 16px; }
+    .q-text { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Grammar Test</h1>
+  <p class="subtitle">Выберите правильный ответ (один или несколько). В конце — сводка тем для повторения.</p>
+
+  <!-- Стартовый экран -->
+  <div class="card" id="startScreen">
+    <p style="margin-top:0">Тест состоит из 90 вопросов, разделённых на три уровня: Basic (1–30), Intermediate (31–60), Advanced (61–90).</p>
+    <p>Можно отвечать в любом порядке. Если хотите остановиться — нажмите <b>Give up</b>: текущий и все следующие вопросы будут засчитаны как неправильные, а их темы попадут в сводку.</p>
+    <div class="actions">
+      <button class="btn btn-primary" id="startBtn">Начать тест</button>
+    </div>
+  </div>
+
+  <!-- Экран вопроса -->
+  <div class="card hidden" id="quizScreen">
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span id="progressText">Вопрос 1 из 90</span>
+        <span id="levelText"></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <span class="level-tag basic" id="levelTag">Basic</span>
+    <p class="q-text" id="questionText"></p>
+    <div class="options" id="optionsBox"></div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" id="prevBtn">Назад</button>
+      <button class="btn btn-primary" id="nextBtn">Далее</button>
+      <button class="btn btn-danger" id="giveUpBtn">Give up</button>
+    </div>
+  </div>
+
+  <!-- Экран результатов -->
+  <div class="card hidden" id="resultScreen">
+    <div class="score-box">
+      <p class="score-big" id="scoreBig">0 / 90</p>
+      <p class="score-sub" id="scoreSub"></p>
+      <p class="score-detail" id="scoreDetail"></p>
+    </div>
+
+    <div class="result-section" id="wrongSection">
+      <h3>Задания с ошибками</h3>
+      <ul class="wrong-list" id="wrongList"></ul>
+      <div class="empty hidden" id="wrongEmpty">Ошибок нет — отличная работа!</div>
+    </div>
+
+    <div class="result-section">
+      <h3>Темы для повторения</h3>
+      <ul class="topics" id="topicsList"></ul>
+      <div class="empty hidden" id="topicsEmpty">Повторять нечего.</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="restartBtn">Пройти заново</button>
+      <a class="btn btn-secondary" href="keytopics.html" style="text-decoration:none; display:inline-flex; align-items:center;">К списку тем по номерам</a>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== ДАННЫЕ ===================== */
+
+// Вопросы: номер, уровень, текст, варианты (буква + текст), правильные буквы
+const QUESTIONS = [
+  { n:1, level:"basic", text:"She's ... university teacher.", options:[["A","a"],["B","an"],["C","the"],["D","one"]], correct:["A"] },
+  { n:2, level:"basic", text:"I like ... small animals.", options:[["A","the"],["B","— (= nothing)"],["C","every"],["D","all"]], correct:["B"] },
+  { n:3, level:"basic", text:"Is this coat ... ?", options:[["A","yours"],["B","your"],["C","the yours"]], correct:["A"] },
+  { n:4, level:"basic", text:"Is Diana ... ?", options:[["A","a friend of yours"],["B","a your friend"],["C","your friend"]], correct:["A","C"] },
+  { n:5, level:"basic", text:"Who are ... people over there?", options:[["A","that"],["B","the"],["C","these"],["D","those"]], correct:["B","D"] },
+  { n:6, level:"basic", text:"... is your phone number?", options:[["A","Which"],["B","What"],["C","How"]], correct:["B"] },
+  { n:7, level:"basic", text:"Could I have ... drink?", options:[["A","other"],["B","an other"],["C","another"]], correct:["C"] },
+  { n:8, level:"basic", text:"There aren't ... for everybody.", options:[["A","chairs enough"],["B","enough chairs"],["C","enough of chairs"]], correct:["B"] },
+  { n:9, level:"basic", text:"They're ... young to get married.", options:[["A","too much"],["B","too"],["C","very too"]], correct:["B"] },
+  { n:10, level:"basic", text:"Most ... like travelling.", options:[["A","of people"],["B","of the people"],["C","people"]], correct:["C"] },
+  { n:11, level:"basic", text:"Ann and Peter phone ... every day.", options:[["A","them"],["B","themselves"],["C","themselves"],["D","each other"]], correct:["D"] },
+  { n:12, level:"basic", text:"It's ... weather.", options:[["A","terrible"],["B","a terrible"],["C","the terrible"]], correct:["A"] },
+  { n:13, level:"basic", text:"The plural of car is cars. Which of these are correct plurals?", options:[["A","journeys"],["B","ladys"],["C","minuts"],["D","sandwichs"],["E","babies"]], correct:["A","E"] },
+  { n:14, level:"basic", text:"Which of these is/are correct?", options:[["A","happier"],["B","more happier"],["C","unhappier"],["D","beautifuller"]], correct:["A","C"] },
+  { n:15, level:"basic", text:"This is ... winter for 20 years.", options:[["A","the more bad"],["B","worse"],["C","the worse"],["D","worst"],["E","the worst"]], correct:["E"] },
+  { n:16, level:"basic", text:"She's much taller ... me.", options:[["A","than"],["B","as"],["C","that"]], correct:["A"] },
+  { n:17, level:"basic", text:"He lives in the same street ... me.", options:[["A","that"],["B","like"],["C","as"],["D","than"]], correct:["C"] },
+  { n:18, level:"basic", text:"Her eyes ... a very light blue.", options:[["A","are"],["B","have"],["C","has"]], correct:["A"] },
+  { n:19, level:"basic", text:"... help me?", options:[["A","Can you to"],["B","Do you can"],["C","Can you"]], correct:["C"] },
+  { n:20, level:"basic", text:"You ... worry about it.", options:[["A","not must"],["B","don't must"],["C","must not"],["D","mustn't"]], correct:["C","D"] },
+  { n:21, level:"basic", text:"It ... again. It ... all the time here in the winter.", options:[["A","'s raining, 's raining"],["B","rains, rains"],["C","rains, 's raining"],["D","'s raining, rains"]], correct:["D"] },
+  { n:22, level:"basic", text:"I ... she ... you.", options:[["A","think, likes"],["B","am thinking, is liking"],["C","think, is liking"],["D","am thinking, likes"]], correct:["A"] },
+  { n:23, level:"basic", text:"Who ... the window?", options:[["A","open"],["B","opened"],["C","did opened"]], correct:["B"] },
+  { n:24, level:"basic", text:"Why ... ?", options:[["A","those men are laughing"],["B","are laughing those men"],["C","are those men laughing"]], correct:["C"] },
+  { n:25, level:"basic", text:"What ... ?", options:[["A","does she want"],["B","does she wants"],["C","she wants"]], correct:["A"] },
+  { n:26, level:"basic", text:"I didn't ... he was at home.", options:[["A","to think"],["B","think"],["C","thinking"],["D","thought"]], correct:["B"] },
+  { n:27, level:"basic", text:"... a hole in my sock.", options:[["A","There's"],["B","There is"],["C","It's"],["D","It is"],["E","Is"]], correct:["A","B"] },
+  { n:28, level:"basic", text:"I'll see you ... Tuesday afternoon.", options:[["A","at"],["B","on"],["C","in"]], correct:["B"] },
+  { n:29, level:"basic", text:"What time did you arrive ... the station?", options:[["A","at"],["B","to"],["C","—"]], correct:["A"] },
+  { n:30, level:"basic", text:"We're going ... the opera tomorrow night.", options:[["A","at"],["B","—"],["C","in"],["D","to"]], correct:["D"] },
+
+  { n:31, level:"intermediate", text:"I went out without ... money.", options:[["A","some"],["B","any"]], correct:["B"] },
+  { n:32, level:"intermediate", text:"He's got ... money.", options:[["A","much"],["B","many"],["C","a lot of"],["D","lots of"]], correct:["C","D"] },
+  { n:33, level:"intermediate", text:"'Who's there?' ...'", options:[["A","It's me"],["B","It is I"],["C","Me"],["D","I"]], correct:["A","C"] },
+  { n:34, level:"intermediate", text:"Although he felt very ..., he smiled ... .", options:[["A","angrily, friendly"],["B","angry, friendly"],["C","angrily, in a friendly way"]], correct:["C"] },
+  { n:35, level:"intermediate", text:"I ... to America.", options:[["A","have often been"],["B","often have been"],["C","have been often"]], correct:["A"] },
+  { n:36, level:"intermediate", text:"My mother ... my birthday.", options:[["A","always forgets"],["B","always is forgetting"],["C","forgets always"]], correct:["A"] },
+  { n:37, level:"intermediate", text:"You look ... a teacher.", options:[["A","like"],["B","as"],["C","the same like"]], correct:["A"] },
+  { n:38, level:"intermediate", text:"How many brothers and sisters ... ?", options:[["A","have you got"],["B","do you have"],["C","are you having"]], correct:["A","B"] },
+  { n:39, level:"intermediate", text:"Good! I ... work tomorrow.", options:[["A","mustn't"],["B","don't have to"],["C","haven't got to"]], correct:["B","C"] },
+  { n:40, level:"intermediate", text:"I ... smoke.", options:[["A","— (= nothing)"],["B","use to"],["C","used to"]], correct:["C"] },
+  { n:41, level:"intermediate", text:"Andrew ... to see us this evening.", options:[["A","will come"],["B","comes"],["C","is coming"]], correct:["A","C"] },
+  { n:42, level:"intermediate", text:"Alice ... have a baby.", options:[["A","will"],["B","shall"],["C","is going to"]], correct:["C"] },
+  { n:43, level:"intermediate", text:"I knew that he ... waiting for somebody.", options:[["A","is"],["B","was"],["C","would"]], correct:["B"] },
+  { n:44, level:"intermediate", text:"... Gloria last week?", options:[["A","Have you seen"],["B","Did you see"],["C","Were you seeing"]], correct:["B"] },
+  { n:45, level:"intermediate", text:"She's an old friend — I ... her ... years.", options:[["A","'ve known, for"],["B","know, for"],["C","'ve known, since"],["D","know, since"]], correct:["A"] },
+  { n:46, level:"intermediate", text:"We met when we ... in France.", options:[["A","studied"],["B","were studying"],["C","had studied"]], correct:["B"] },
+  { n:47, level:"intermediate", text:"As soon as she came in I knew I ... her before.", options:[["A","have seen"],["B","saw"],["C","had seen"]], correct:["C"] },
+  { n:48, level:"intermediate", text:"This picture ... by a friend of my mother's.", options:[["A","is painting"],["B","is painted"],["C","was painting"],["D","was painted"]], correct:["D"] },
+  { n:49, level:"intermediate", text:"Can you ... ?", options:[["A","make me some tea"],["B","make some tea for me"],["C","make for me some tea"]], correct:["A","B"] },
+  { n:50, level:"intermediate", text:"Try ... be late.", options:[["A","not to"],["B","to not"]], correct:["A"] },
+  { n:51, level:"intermediate", text:"I went to London ... clothes.", options:[["A","for buy"],["B","for to buy"],["C","for buying"],["D","to buy"]], correct:["D"] },
+  { n:52, level:"intermediate", text:"You can't live very long without ...", options:[["A","to eat"],["B","eat"],["C","eating"],["D","you eat"]], correct:["C"] },
+  { n:53, level:"intermediate", text:"I enjoy ... , but I wouldn't like ... it all my life.", options:[["A","to teach, to do"],["B","teaching, doing"],["C","to teach, doing"],["D","teaching, to do"]], correct:["D"] },
+  { n:54, level:"intermediate", text:"Her parents don't want ... married.", options:[["A","her to get"],["B","her get"],["C","that she get"],["D","that she gets"]], correct:["A"] },
+  { n:55, level:"intermediate", text:"I'm not sure what ...", options:[["A","do they want?"],["B","do they want."],["C","they want."]], correct:["C"] },
+  { n:56, level:"intermediate", text:"The policeman ... me not to park there.", options:[["A","asked"],["B","said"],["C","told"],["D","advised"]], correct:["A","C","D"] },
+  { n:57, level:"intermediate", text:"I ... you if you ... that again.", options:[["A","hit, say"],["B","'ll hit, 'll say"],["C","hit, 'll say"],["D","'ll hit, say"]], correct:["D"] },
+  { n:58, level:"intermediate", text:"It would be nice if we ... a bit more room.", options:[["A","would have"],["B","had"],["C","have"]], correct:["B"] },
+  { n:59, level:"intermediate", text:"If you ... me, I ... in real trouble last year.", options:[["A","didn't help, would have been"],["B","hadn't helped, would have been"],["C","hadn't helped, would be"],["D","didn't help, would be"]], correct:["B"] },
+  { n:60, level:"intermediate", text:"There's the man ... took your coat.", options:[["A","which"],["B","who"],["C","that"],["D","—"]], correct:["B","C"] },
+
+  { n:61, level:"advanced", text:"My family ... thinking of moving to Birmingham.", options:[["A","is"],["B","are"]], correct:["A","B"] },
+  { n:62, level:"advanced", text:"We watched a ... on TV last night.", options:[["A","war film"],["B","war's film"],["C","film of war"]], correct:["A"] },
+  { n:63, level:"advanced", text:"He was wearing ... riding boots.", options:[["A","red old Spanish leather"],["B","old leather red Spanish"],["C","old red Spanish leather"],["D","Spanish red old leather"]], correct:["C"] },
+  { n:64, level:"advanced", text:"... he gets, ...", options:[["A","The richer, the more friends he has"],["B","Richer, more he has friends"],["C","Richer, more friends he has"],["D","The richer, the more he has friends"]], correct:["A"] },
+  { n:65, level:"advanced", text:"It's ... if you take the train.", options:[["A","quicker"],["B","the quicker"],["C","quickest"],["D","the quickest"]], correct:["A","C"] },
+  { n:66, level:"advanced", text:"He ... very annoying.", options:[["A","'s"],["B","'s being"]], correct:["A","B"] },
+  { n:67, level:"advanced", text:"That ... be Roger at the door - it's too early.", options:[["A","can't"],["B","mustn't"],["C","couldn't"]], correct:["A","C"] },
+  { n:68, level:"advanced", text:"At last, after three days, they ... get to the top of the mountain.", options:[["A","could"],["B","managed to"],["C","succeeded to"],["D","were able to"]], correct:["B","D"] },
+  { n:69, level:"advanced", text:"It was crazy to drive like that. You ... killed somebody.", options:[["A","may have"],["B","might have"],["C","could have"],["D","can have"]], correct:["B","C"] },
+  { n:70, level:"advanced", text:"I wonder if John ... this evening.", options:[["A","will phone"],["B","phones"]], correct:["A"] },
+  { n:71, level:"advanced", text:"Who ... you that ring?", options:[["A","'s given"],["B","gave"]], correct:["B"] },
+  { n:72, level:"advanced", text:"He ... quite different since he ... married.", options:[["A","is, has got"],["B","has been, has got"],["C","is, got"],["D","has been, got"]], correct:["C"] },
+  { n:73, level:"advanced", text:"This is the first time I ... a sports car.", options:[["A","'ve driven"],["B","'m driving"],["C","drive"]], correct:["A"] },
+  { n:74, level:"advanced", text:"On her birthday ... .", options:[["A","she was given a new car"],["B","a new car was given to her"]], correct:["A","B"] },
+  { n:75, level:"advanced", text:"We can't use the sports hall yet because it ... .", options:[["A","is still built"],["B","is still building"],["C","is still being built"]], correct:["C"] },
+  { n:76, level:"advanced", text:"I look forward ... you soon.", options:[["A","seeing"],["B","to seeing"],["C","to see"]], correct:["B"] },
+  { n:77, level:"advanced", text:"If you have trouble going to sleep, try ... a glass of milk before bedtime.", options:[["A","drinking"],["B","to drink"],["C","drink"]], correct:["A"] },
+  { n:78, level:"advanced", text:"This is my friend Joe. I ... met, have you?", options:[["A","don't think you've"],["B","think you haven't"]], correct:["A"] },
+  { n:79, level:"advanced", text:"How ...!", options:[["A","he works hard"],["B","hard he works"]], correct:["B"] },
+  { n:80, level:"advanced", text:"Which of these sentences are correct in spoken English?", options:[["A","Car's running badly."],["B","Seen Peter?"],["C","Can't come in here, sorry."],["D","Careful what you say."],["E","Lost my glasses."],["F","Have heard of her."]], correct:["A","B","C","D","E"] },
+  { n:81, level:"advanced", text:"Nobody phoned, did ...?", options:[["A","he"],["B","she"],["C","they"],["D","it"],["E","he or she"],["F","anybody"]], correct:["C"] },
+  { n:82, level:"advanced", text:"If you were ever in trouble, I would give you all the help you ... .", options:[["A","will need"],["B","would need"],["C","need"],["D","needed"]], correct:["D"] },
+  { n:83, level:"advanced", text:"My wife will be upset ... .", options:[["A","if I don't get back tomorrow"],["B","unless I get back tomorrow"]], correct:["A"] },
+  { n:84, level:"advanced", text:"Tell me at once ... Margaret arrives.", options:[["A","if"],["B","when"],["C","in case"]], correct:["B"] },
+  { n:85, level:"advanced", text:"It's time you ... home, but I'd rather you ... here.", options:[["A","go, stay"],["B","went, stayed"],["C","go, stayed"],["D","went, stay"]], correct:["B"] },
+  { n:86, level:"advanced", text:"I wish I ... more time.", options:[["A","had"],["B","have"],["C","would have"],["D","will have"]], correct:["A"] },
+  { n:87, level:"advanced", text:"John Hastings, ..., has just come to live in our street.", options:[["A","that I was at school with"],["B","I was at school with"],["C","with who I was at school"],["D","with whom I was at school"]], correct:["D"] },
+  { n:88, level:"advanced", text:"She keeps tapping her fingers, ... gets on my nerves.", options:[["A","which"],["B","what"],["C","that which"]], correct:["A"] },
+  { n:89, level:"advanced", text:"Can you finish the job ... Friday?", options:[["A","till"],["B","until"],["C","by"],["D","for"]], correct:["C"] },
+  { n:90, level:"advanced", text:"There's a supermarket ... our house.", options:[["A","in front of"],["B","opposite"],["C","facing"]], correct:["B","C"] }
+];
+
+// Темы: номер задания -> { level, topics: [...] } (из проверенной таблицы)
+const TOPICS = {
+  1:{level:"basic",topics:["a/an: main uses"]},2:{level:"basic",topics:["generalisations without the"]},
+  3:{level:"basic",topics:["possessives (my and mine etc)"]},4:{level:"basic",topics:["possessives (my and mine etc)"]},
+  5:{level:"basic",topics:["this and that"]},6:{level:"basic",topics:["which? and what?"]},
+  7:{level:"basic",topics:["other(s) and another"]},8:{level:"basic",topics:["enough, too and too much"]},
+  9:{level:"basic",topics:["enough, too and too much"]},10:{level:"basic",topics:["of with determiners"]},
+  11:{level:"basic",topics:["reflexive pronouns (myself etc)"]},12:{level:"basic",topics:["countable and uncountable nouns"]},
+  13:{level:"basic",topics:["plurals of nouns: spelling"]},14:{level:"basic",topics:["comparatives and superlatives"]},
+  15:{level:"basic",topics:["irregular comparison"]},16:{level:"basic",topics:["than, as and that"]},
+  17:{level:"basic",topics:["as ... as"]},18:{level:"basic",topics:["be: age, colour etc"]},
+  19:{level:"basic",topics:["modal auxiliary verbs: basic rules"]},20:{level:"basic",topics:["modal auxiliary verbs: basic rules"]},
+  21:{level:"basic",topics:["the two present tenses"]},22:{level:"basic",topics:["non-progressive verbs"]},
+  23:{level:"basic",topics:["questions"]},24:{level:"basic",topics:["questions"]},25:{level:"basic",topics:["questions"]},
+  26:{level:"basic",topics:["negative structures"]},27:{level:"basic",topics:["there is"]},
+  28:{level:"basic",topics:["prepositions with verbs, nouns etc"]},29:{level:"basic",topics:["prepositions with verbs, nouns etc"]},
+  30:{level:"
