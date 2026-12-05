@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Темы для повторения по номерам заданий</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --card: #ffffff;
+    --text: #1f2430;
+    --muted: #6b7280;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --border: #e5e7eb;
+    --basic: #10b981;
+    --intermediate: #f59e0b;
+    --advanced: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px;
+  }
+  .app {
+    width: 100%;
+    max-width: 760px;
+  }
+  h1 {
+    font-size: 1.6rem;
+    margin: 0 0 6px;
+  }
+  .subtitle {
+    color: var(--muted);
+    margin: 0 0 24px;
+    font-size: 0.95rem;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 18px rgba(31, 36, 48, 0.06);
+  }
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+  textarea, input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    resize: vertical;
+    font-family: inherit;
+    color: var(--text);
+    background: #fff;
+  }
+  textarea:focus, input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .hint {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 6px;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  button {
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 18px;
+    cursor: pointer;
+    transition: transform 0.05s ease, background 0.15s ease;
+  }
+  button:active { transform: translateY(1px); }
+  .primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .primary:hover { background: #4338ca; }
+  .secondary {
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .secondary:hover { background: #f9fafb; }
+  .results {
+    margin-top: 22px;
+  }
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .results-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0;
+  }
+  .badge {
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: #f3f4f6;
+    border-radius: 999px;
+    padding: 4px 10px;
+  }
+  ul.topics {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  ul.topics li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+  }
+  .num {
+    flex: 0 0 auto;
+    min-width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+  }
+  .topic-body { flex: 1 1 auto; }
+  .topic-text {
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .level {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .level.basic { color: #065f46; background: #d1fae5; }
+  .level.intermediate { color: #92400e; background: #fef3c7; }
+  .level.advanced { color: #991b1b; background: #fee2e2; }
+  .empty {
+    color: var(--muted);
+    font-size: 0.95rem;
+    padding: 12px 0;
+  }
+  .invalid {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: none;
+  }
+  .invalid.show { display: block; }
+  @media (max-width: 520px) {
+    h1 { font-size: 1.3rem; }
+    .card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Темы для повторения</h1>
+  <p class="subtitle">Введите номера заданий, в которых были ошибки — через запятую или пробел.</p>
+
+  <div class="card">
+    <label for="tasks">Номера заданий (1–90)</label>
+    <input id="tasks" type="text" placeholder="например: 5, 17 42, 70" autocomplete="off" />
+    <div class="hint">Поддерживаются запятые, пробелы и их комбинации. Допускаются диапазоны вида 10-15.</div>
+
+    <div class="actions">
+      <button class="primary" id="showBtn">Показать темы</button>
+      <button class="secondary" id="clearBtn">Очистить</button>
+    </div>
+
+    <div class="invalid" id="invalid"></div>
+
+    <div class="results" id="results" hidden>
+      <div class="results-header">
+        <h2 class="results-title">Что нужно повторить</h2>
+        <span class="badge" id="countBadge"></span>
+      </div>
+      <ul class="topics" id="topicsList"></ul>
+      <div class="empty" id="emptyState" hidden>Для указанных номеров темы не найдены.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Данные: номер задания -> { answer, level, topics: [..] }
+  // Темы соответствуют финальной проверенной таблице.
+  const DATA = {
+    1:  { answer: "A", level: "basic", topics: ["a/an: main uses"] },
+    2:  { answer: "B,D", level: "basic", topics: ["generalisations without the"] },
+    3:  { answer: "A", level: "basic", topics: ["possessives (my and mine etc)"] },
+    4:  { answer: "A,C", level: "basic", topics: ["possessives (my and mine etc)"] },
+    5:  { answer: "B,D", level: "basic", topics: ["this and that"] },
+    6:  { answer: "B", level: "basic", topics: ["which? and what?"] },
+    7:  { answer: "C", level: "basic", topics: ["other(s) and another"] },
+    8:  { answer: "B", level: "basic", topics: ["enough, too and too much"] },
+    9:  { answer: "B", level: "basic", topics: ["enough, too and too much"] },
+    10: { answer: "C", level: "basic", topics: ["of with determiners"] },
+    11: { answer: "D", level: "basic", topics: ["reflexive pronouns (myself etc)"] },
+    12: { answer: "A", level: "basic", topics: ["countable and uncountable nouns"] },
+    13: { answer: "A,E", level: "basic", topics: ["plurals of nouns: spelling"] },
+    14: { answer: "A,C", level: "basic", topics: ["comparatives and superlatives"] },
+    15: { answer: "E", level: "basic", topics: ["irregular comparison"] },
+    16: { answer: "A", level: "basic", topics: ["than, as and that"] },
+    17: { answer: "C", level: "basic", topics: ["as ... as"] },
+    18: { answer: "A", level: "basic", topics: ["be: age, colour etc"] },
+    19: { answer: "C", level: "basic", topics: ["modal auxiliary verbs: basic rules"] },
+    20: { answer: "C,D", level: "basic", topics: ["modal auxiliary verbs: basic rules"] },
+    21: { answer: "D", level: "basic", topics: ["the two present tenses"] },
+    22: { answer: "A", level: "basic", topics: ["non-progressive verbs"] },
+    23: { answer: "B", level: "basic", topics: ["questions"] },
+    24: { answer: "C", level: "basic", topics: ["questions"] },
+    25: { answer: "A", level: "basic", topics: ["questions"] },
+    26: { answer: "B", level: "basic", topics: ["negative structures"] },
+    27: { answer: "A,B", level: "basic", topics: ["there is"] },
+    28: { answer: "B", level: "basic", topics: ["prepositions with verbs, nouns etc"] },
+    29: { answer: "A", level: "basic", topics: ["prepositions with verbs, nouns etc"] },
+    30: { answer: "D", level: "basic", topics: ["at/in and to"] },
+    31: { answer: "B", level: "intermediate", topics: ["some and any"] },
+    32: { answer: "C,D", level: "intermediate", topics: ["much, many, a lot (of), little, few"] },
+    33: { answer: "A,C", level: "intermediate", topics: ["personal pronouns: I and me etc"] },
+    34: { answer: "C", level: "intermediate", topics: ["adjectives and adverbs"] },
+    35: { answer: "A", level: "intermediate", topics: ["word order: adverbs with the verb"] },
+    36: { answer: "A", level: "intermediate", topics: ["word order: adverbs with the verb"] },
+    37: { answer: "A", level: "intermediate", topics: ["like and as"] },
+    38: { answer: "A,B", level: "intermediate", topics: ["have (got): possession etc"] },
+    39: { answer: "B,C", level: "intermediate", topics: ["must not, do not have to etc"] },
+    40: { answer: "A,C", level: "intermediate", topics: ["used to ..."] },
+    41: { answer: "A,C", level: "intermediate", topics: ["future: will (and shall)", "future: present progressive"] },
+    42: { answer: "C", level: "intermediate", topics: ["future: going to"] },
+    43: { answer: "B", level: "intermediate", topics: ["future in the past"] },
+    44: { answer: "B", level: "intermediate", topics: ["present perfect and past: time words"] },
+    45: { answer: "A", level: "intermediate", topics: ["present perfect: situations 'up to now'"] },
+    46: { answer: "B", level: "intermediate", topics: ["past progressive"] },
+    47: { answer: "C", level: "intermediate", topics: ["past perfect"] },
+    48: { answer: "D", level: "intermediate", topics: ["passive structures"] },
+    49: { answer: "A,B", level: "intermediate", topics: ["verbs with two objects"] },
+    50: { answer: "A", level: "intermediate", topics: ["infinitives"] },
+    51: { answer: "D", level: "intermediate", topics: ["infinitive of purpose"] },
+    52: { answer: "C", level: "intermediate", topics: ["-ing forms as subjects, objects etc"] },
+    53: { answer: "D", level: "intermediate", topics: ["verb + infinitive or -ing form", "-ing form and infinitive both possible"] },
+    54: { answer: "A", level: "intermediate", topics: ["verb + object + infinitive"] },
+    55: { answer: "C", level: "intermediate", topics: ["-ing form and infinitive both possible"] },
+    56: { answer: "A,C,D", level: "intermediate", topics: ["indirect speech: infinitives"] },
+    57: { answer: "D", level: "intermediate", topics: ["indirect speech: special cases"] },
+    58: { answer: "B", level: "intermediate", topics: ["if: ordinary tense-use"] },
+    59: { answer: "B", level: "intermediate", topics: ["if: unreal past situations"] },
+    60: { answer: "B,C", level: "intermediate", topics: ["relative who, which and that"] },
+    61: { answer: "A,B", level: "advanced", topics: ["mixed singular and plural"] },
+    62: { answer: "A", level: "advanced", topics: ["noun + noun"] },
+    63: { answer: "C", level: "advanced", topics: ["adjectives: order before nouns"] },
+    64: { answer: "A", level: "advanced", topics: ["comparatives: other points"] },
+    65: { answer: "A,C", level: "advanced", topics: ["superlatives: other points"] },
+    66: { answer: "A,B", level: "advanced", topics: ["be: progressive forms; do be"] },
+    67: { answer: "A,C", level: "advanced", topics: ["must, can, may, might: how certain?"] },
+    68: { answer: "B,D", level: "advanced", topics: ["can (ability): special problems"] },
+    69: { answer: "B,C", level: "advanced", topics: ["should have, could have etc"] },
+    70: { answer: "A", level: "advanced", topics: ["future: tenses after if and when"] },
+    71: { answer: "B", level: "advanced", topics: ["present perfect and past: time words"] },
+    72: { answer: "C,D", level: "advanced", topics: ["tenses with since and for"] },
+    73: { answer: "A", level: "advanced", topics: ["perfect tenses with this is the first etc"] },
+    74: { answer: "A", level: "advanced", topics: ["passives: verbs with two objects"] },
+    75: { answer: "C", level: "advanced", topics: ["passives: progressive, perfect etc"] },
+    76: { answer: "B", level: "advanced", topics: ["to ...ing"] },
+    77: { answer: "A", level: "advanced", topics: ["-ing form and infinitive both possible"] },
+    78: { answer: "A", level: "advanced", topics: ["negatives: I don't think etc"] },
+    79: { answer: "B", level: "advanced", topics: ["exclamations"] },
+    80: { answer: "A,B,C,D,E", level: "advanced", topics: ["dropping sentence-beginnings"] },
+    81: { answer: "C", level: "advanced", topics: ["question tags: advanced points"] },
+    82: { answer: "D", level: "advanced", topics: ["tenses after conjunctions"] },
+    83: { answer: "A", level: "advanced", topics: ["unless"] },
+    84: { answer: "A,B", level: "advanced", topics: ["in case"] },
+    85: { answer: "B", level: "advanced", topics: ["wish, if only: structures"] },
+    86: { answer: "A", level: "advanced", topics: ["relative whose"] },
+    87: { answer: "D", level: "advanced", topics: ["non-identifying relative clauses"] },
+    88: { answer: "A", level: "advanced", topics: ["non-identifying relative clauses"] },
+    89: { answer: "C,D", level: "advanced", topics: ["by and until"] },
+    90: { answer: "B,C", level: "advanced", topics: ["for and during", "opposite and in front of"] }
+  };
+
+  const LEVEL_LABEL = {
+    basic: "Basic",
+    intermediate: "Intermediate",
+    advanced: "Advanced"
+  };
+
+  const input = document.getElementById("tasks");
+  const showBtn = document.getElementById("showBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const results = document.getElementById("results");
+  const topicsList = document.getElementById("topicsList");
+  const countBadge = document.getElementById("countBadge");
+  const emptyState = document.getElementById("emptyState");
+  const invalidBox = document.getElementById("invalid");
+
+  // Парсит ввод: запятые/пробелы/точки с запятой, диапазоны 10-15
+  function parseInput(raw) {
+    const valid = [];
+    const invalid = [];
+    const tokens = raw.split(/[\s,;]+/).filter(Boolean);
+
+    for (const token of tokens) {
+      // диапазон
+      const rangeMatch = token.match(/^(\d+)\s*[-–—]\s*(\d+)$/);
+      if (rangeMatch) {
+        let a = parseInt(rangeMatch[1], 10);
+        let b = parseInt(rangeMatch[2], 10);
+        if (a > b) [a, b] = [b, a];
+        for (let n = a; n <= b; n++) {
+          if (DATA[n]) valid.push(n);
+          else invalid.push(n);
+        }
+        continue;
+      }
+      // обычное число
+      if (/^\d+$/.test(token)) {
+        const n = parseInt(token, 10);
+        if (DATA[n]) valid.push(n);
+        else invalid.push(n);
+      } else {
+        invalid.push(token);
+      }
+    }
+    return { valid, invalid };
+  }
+
+  function render(valid) {
+    // уникальные номера, по возрастанию
+    const nums = [...new Set(valid)].sort((a, b) => a - b);
+    topicsList.innerHTML = "";
+
+    if (nums.length === 0) {
+      results.hidden = false;
+      countBadge.textContent = "0 заданий";
+      emptyState.hidden = false;
+      return;
+    }
+
+    emptyState.hidden = true;
+
+    // Собираем темы с привязкой к номерам заданий
+    const byTopic = new Map(); // topic -> { level, tasks: Set }
+    for (const n of nums) {
+      const item = DATA[n];
+      for (const topic of item.topics) {
+        if (!byTopic.has(topic)) {
+          byTopic.set(topic, { level: item.level, tasks: new Set() });
+        }
+        const entry = byTopic.get(topic);
+        entry.tasks.add(n);
+        // если тема встречается на разных уровнях — берём более высокий
+        if (levelRank(item.level) > levelRank(entry.level)) {
+          entry.level = item.level;
+        }
+      }
+    }
+
+    // Сортируем темы: по уровню (basic → advanced), затем по названию
+    const rows = [...byTopic.entries()].map(([topic, info]) => ({
+      topic,
+      level: info.level,
+      tasks: [...info.tasks].sort((a, b) => a - b)
+    })).sort((a, b) => {
+      const d = levelRank(a.level) - levelRank(b.level);
+      if (d !== 0) return d;
+      return a.topic.localeCompare(b.topic);
+    });
+
+    for (const row of rows) {
+      const li = document.createElement("li");
+
+      const num = document.createElement("div");
+      num.className = "num";
+      num.textContent = row.tasks.join(", ");
+
+      const body = document.createElement("div");
+      body.className = "topic-body";
+
+      const text = document.createElement("div");
+      text.className = "topic-text";
+      text.textContent = row.topic;
+
+      const level = document.createElement("span");
+      level.className = "level " + row.level;
+      level.textContent = LEVEL_LABEL[row.level];
+
+      body.appendChild(text);
+      body.appendChild(level);
+      li.appendChild(num);
+      li.appendChild(body);
+      topicsList.appendChild(li);
+    }
+
+    results.hidden = false;
+    countBadge.textContent = nums.length + " " + plural(nums.length, "задание", "задания", "заданий") +
+      " · " + rows.length + " " + plural(rows.length, "тема", "темы", "тем");
+  }
+
+  function levelRank(level) {
+    return level === "basic" ? 0 : level === "intermediate" ? 1 : 2;
+  }
+
+  function plural(n, one, few, many) {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return one;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
+    return many;
+  }
+
+  function run() {
+    const raw = input.value.trim();
+    invalidBox.classList.remove("show");
+    invalidBox.textContent = "";
+
+    if (!raw) {
+      results.hidden = true;
+      return;
+    }
+
+    const { valid, invalid } = parseInput(raw);
+
+    if (invalid.length > 0) {
+      invalidBox.textContent = "Пропущены неизвестные номера: " + invalid.join(", ") + ". Допустимы номера от 1 до 90.";
+      invalidBox.classList.add("show");
+    }
+
+    render(valid);
+  }
+
+  showBtn.addEventListener("click", run);
+  clearBtn.addEventListener("click", () => {
+    input.value = "";
+    results.hidden = true;
+    invalidBox.classList.remove("show");
+    input.focus();
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") run();
+  });
+</script>
+</body>
+</html>
